@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Жетіген — анимациялық бейне-сабақ</title>
+<style>
+:root{--pg:#eef2f7;--tx:#14233a;--mu:#51617a;--bt:#12294a;--bt-tx:#fff;--ln:#c9d4e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#0c1626;--tx:#e8eef7;--mu:#9db0c8;--bt:#e0a83e;--bt-tx:#12294a;--ln:#274163}}
+:root[data-theme="dark"]{--pg:#0c1626;--tx:#e8eef7;--mu:#9db0c8;--bt:#e0a83e;--bt-tx:#12294a;--ln:#274163}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--tx);font-family:Calibri,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.wrap{width:min(100%,1100px)}
+.stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:14px;background:#12294a;color:#fff;container-type:inline-size;font-family:Cambria,Georgia,serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.sc{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none;padding:5cqw 6cqw}
+.sc.on{opacity:1}
+.r{opacity:0;transition:opacity .9s,transform .9s}
+.u{transform:translateY(2cqw)}
+.r.in{opacity:1;transform:none}
+h1{font-size:9cqw;margin:0;line-height:1}
+h2{font-size:3.6cqw;margin:0 0 2cqw;color:#e0a83e}
+.sans{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+.lead{font-size:2.3cqw;color:#d5e3f2;margin:1.6cqw 0 0;max-width:34cqw;line-height:1.35}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.str{stroke:#f7f1e3;stroke-width:1.6}
+.vib{animation:vib .18s ease-in-out infinite alternate}
+@keyframes vib{to{transform:translateY(1.4px)}}
+.paused .vib,.paused .k{animation-play-state:paused}
+.evo{display:flex;gap:2cqw;align-items:center;position:absolute;left:6cqw;right:6cqw;bottom:4.5cqw}
+.node{flex:1;background:#1b3f6b;border-radius:1.2cqw;padding:1.3cqw 1.6cqw;font-size:2cqw;display:flex;gap:1.4cqw;align-items:center}
+.node small{display:block;font-family:Calibri,Arial,sans-serif;font-size:1.5cqw;color:#a9c0da}
+.arr{color:#e0a83e;font-size:3cqw}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:4cqw;align-items:center;height:78%}
+.lg{display:flex;flex-direction:column;gap:1.6cqw}
+.li{display:flex;gap:1.4cqw;align-items:flex-start;font-size:2.2cqw}
+.li b{display:block;font-size:2.4cqw}
+.li span{font-family:Calibri,Arial,sans-serif;font-size:1.7cqw;color:#c3d3e6}
+.n{flex:none;width:3.4cqw;height:3.4cqw;border-radius:50%;background:#e0a83e;color:#12294a;font:700 2cqw/3.4cqw Calibri,Arial,sans-serif;text-align:center}
+.big{font-size:12cqw;font-weight:700;color:#e0a83e;line-height:1}
+.kb{position:relative;display:flex;height:17cqw;margin-top:2cqw}
+.k{flex:1;background:#fff;border:1px solid #9fb0c6;transition:background .35s;transition-delay:calc(var(--i)*110ms)}
+.kb.in .k{background:#e0a83e}
+.bk{position:absolute;top:0;width:2.7%;height:60%;background:#12294a;border-radius:0 0 3px 3px;z-index:2}
+.cap{display:flex;justify-content:space-between;font:1.5cqw Calibri,Arial,sans-serif;color:#a9c0da;margin-top:.8cqw}
+.chips{display:flex;gap:1.2cqw;flex-wrap:wrap;margin-top:2.4cqw}
+.chip{background:#1b3f6b;border-radius:2cqw;padding:.8cqw 2cqw;font:1.9cqw Calibri,Arial,sans-serif}
+.chip.o{background:#e0a83e;color:#12294a;font-weight:700}
+.rp{display:flex;flex-direction:column;gap:1.2cqw}
+.rp div{background:#1b3f6b;border-radius:1.2cqw;padding:1.1cqw 1.8cqw;font-size:2.1cqw}
+.rp small{font:1.6cqw Calibri,Arial,sans-serif;color:#a9c0da;margin-left:.8cqw}
+.orn{position:absolute;right:6cqw;top:4cqw;display:flex;gap:.9cqw;align-items:center}
+.orn i{display:block;width:1.3cqw;height:1.3cqw;background:#e0a83e;transform:rotate(45deg)}
+.orn i:nth-child(even){width:.9cqw;height:.9cqw}
+.sub{position:absolute;left:5%;right:5%;bottom:2.4cqw;text-align:center;font:600 2.3cqw/1.3 Calibri,Arial,sans-serif;z-index:5}
+.sub span{background:rgba(8,16,30,.72);padding:.5cqw 1.4cqw;border-radius:1cqw;display:inline-block}
+.sub span[hidden]{display:none}
+.cover{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(8,16,30,.55);transition:opacity .4s}
+.cover.hide{opacity:0;pointer-events:none}
+.cover button{font:700 2.6cqw Calibri,Arial,sans-serif;padding:1.4cqw 3.6cqw;border-radius:5cqw;border:0;background:#e0a83e;color:#12294a;cursor:pointer}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:12px}
+.ctl button{border:1px solid var(--ln);background:var(--bt);color:var(--bt-tx);border-radius:8px;padding:8px 14px;font:600 15px Calibri,Arial,sans-serif;cursor:pointer;min-width:98px}
+.ctl button.sec{background:transparent;color:var(--tx);min-width:0}
+.ctl button:focus-visible,.cover button:focus-visible{outline:3px solid #6ec1da;outline-offset:2px}
+.ctl button[disabled]{opacity:.5;cursor:not-allowed}
+.bar{flex:1;height:10px;background:var(--ln);border-radius:6px;cursor:pointer;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#e0a83e;border-radius:6px;width:0}
+.tm{font:14px Calibri,Arial,sans-serif;color:var(--mu);min-width:92px;text-align:right}
+.scn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.scn button{background:transparent;border:1px solid var(--ln);color:var(--mu);border-radius:20px;padding:5px 12px;font:14px Calibri,Arial,sans-serif;cursor:pointer}
+.scn button.a{background:var(--bt);color:var(--bt-tx);border-color:var(--bt)}
+.note{font:13px Calibri,Arial,sans-serif;color:var(--mu);margin-top:8px}
+.sc .hit{pointer-events:none}
+.sc.on .hit{pointer-events:stroke}
+.girl{transform-origin:280px 300px;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(1.2deg)}}
+.pr{transform-origin:336px 162px;animation:pr .55s ease-in-out infinite alternate}
+@keyframes pr{from{transform:rotate(-4deg)}to{transform:rotate(7deg)}}
+.pl{transform-origin:224px 162px;animation:pl 1.6s ease-in-out infinite alternate}
+@keyframes pl{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.nt{opacity:0;animation:nt 3.2s linear infinite}
+@keyframes nt{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+.paused .pr,.paused .pl,.paused .girl,.paused .nt{animation-play-state:paused}
+.akt{display:flex;gap:3cqw;align-items:center;height:80%}
+.akt .tx{flex:0 0 36%}
+.lbl{font:700 1.8cqw Calibri,Arial,sans-serif;letter-spacing:.3cqw;color:#e0a83e}
+.akn{position:absolute;left:6cqw;bottom:8cqw;font:1.5cqw Calibri,Arial,sans-serif;color:#f3b0a0;z-index:6}
+.akn[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.vib,.girl,.pr,.pl,.nt{animation:none}.r,.sc{transition-duration:.01s}}
+@media (max-width:560px){.ctl{flex-wrap:wrap}.tm{min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="stage paused" id="stage">
+
+<div class="sc" data-s="0">
+  <div class="orn"><i></i><i></i><i></i><i></i><i></i></div>
+  <div style="width:44%">
+    <h1 class="r u" data-at="0.3">Жетіген</h1>
+    <p class="lead r u" data-at="1.5">Қазақтың көне шертпелі ұлттық аспабы</p>
+  </div>
+  <div style="position:absolute;right:5cqw;top:6cqw;width:46%" class="r" data-at="3"><svg viewBox="0 0 560 300" data-inst="1"></svg></div>
+  <div class="evo r u" data-at="15">
+    <div class="node"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M20 3 L37 20 L20 37 L3 20Z" fill="#e0a83e"/></svg><div>Аңыздар<small>халық жады</small></div></div>
+    <span class="arr r" data-at="17">›</span>
+    <div class="node r" data-at="17"><svg viewBox="0 0 40 40" width="38" height="38" data-lines="7"></svg><div>Жеті ішек<small>көне нұсқа</small></div></div>
+    <span class="arr r" data-at="20">›</span>
+    <div class="node r" data-at="20"><svg viewBox="0 0 40 40" width="38" height="38" data-lines="14"></svg><div>Көп ішекті<small>заманауи нұсқа</small></div></div>
+  </div>
+</div>
+
+<div class="sc" data-s="28">
+  <h2 class="r" data-at="0.3">Жетігеннің құрылысы</h2>
+  <div class="two">
+    <svg viewBox="0 0 560 300" data-inst="2">
+      <g class="r" data-at="2"><path d="M90 270V232" stroke="#e0a83e" stroke-width="1.5"/><circle cx="90" cy="270" r="14" fill="#e0a83e"/><text x="90" y="276" text-anchor="middle" font-size="17" font-weight="700" fill="#12294a" font-family="Calibri,Arial">1</text></g>
+      <g class="r" data-at="5"><path d="M130 42V80" stroke="#e0a83e" stroke-width="1.5"/><circle cx="130" cy="28" r="14" fill="#e0a83e"/><text x="130" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#12294a" font-family="Calibri,Arial">2</text></g>
+      <g class="r" data-at="8"><path d="M440 42V112" stroke="#e0a83e" stroke-width="1.5"/><circle cx="440" cy="28" r="14" fill="#e0a83e"/><text x="440" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#12294a" font-family="Calibri,Arial">3</text></g>
+      <g class="r" data-at="11"><path d="M34 145H82" stroke="#e0a83e" stroke-width="1.5"/><circle cx="20" cy="145" r="14" fill="#e0a83e"/><text x="20" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#12294a" font-family="Calibri,Arial">4</text></g>
+      <g class="r" data-at="14"><path d="M390 270V208" stroke="#e0a83e" stroke-width="1.5"/><circle cx="390" cy="270" r="14" fill="#e0a83e"/><text x="390" y="276" text-anchor="middle" font-size="17" font-weight="700" fill="#12294a" font-family="Calibri,Arial">5</text></g>
+    </svg>
+    <div class="lg">
+      <div class="li r u" data-at="2"><span class="n">1</span><div><b>Шанақ</b><span>ағаштан ойылып немесе құрастырылып жасалады</span></div></div>
+      <div class="li r u" data-at="5"><span class="n">2</span><div><b>Беткі қақпақ</b><span>дыбыс шығатын жоғарғы тақтай</span></div></div>
+      <div class="li r u" data-at="8"><span class="n">3</span><div><b>Резонатор ойықтары</b><span>дыбысты күшейтеді</span></div></div>
+      <div class="li r u" data-at="11"><span class="n">4</span><div><b>Ішектер</b><span>көне нұсқада жеті, қазіргіде көп ішек</span></div></div>
+      <div class="li r u" data-at="14"><span class="n">5</span><div><b>Тиектер</b><span>әр ішектің астында; жылжытып бұрайды</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="sc" data-s="52">
+  <h2 class="r" data-at="0.3">Диапазоны мен бұрауы</h2>
+  <div style="display:flex;gap:4cqw;align-items:flex-end">
+    <div class="r u" data-at="0.8"><div class="big">≈2,5</div><div style="font-size:3.4cqw;font-weight:700">октава</div></div>
+    <div style="flex:1">
+      <div class="kb r" data-at="2" id="kb"></div>
+      <div class="cap"><span>соль · кіші октава</span><span>ре · екінші октава</span></div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip r u" data-at="8">Диатоникалық бұрау</span>
+    <span class="chip r u" data-at="9.5">Кварта-квинталық бұрау</span>
+    <span class="chip r u" data-at="11">Тиек → хроматикалық дыбыс</span>
+  </div>
+  <div class="chips">
+    <span class="chip o r u" data-at="15">глиссандо</span><span class="chip o r u" data-at="16">тремоло</span><span class="chip o r u" data-at="17">флажолет</span><span class="chip o r u" data-at="18">пиццикато</span><span class="chip o r u" data-at="19">легато</span>
+  </div>
+</div>
+
+<div class="sc" data-s="72">
+  <h2 class="r" data-at="0.3">Музыкалық мүмкіндіктері</h2>
+  <div class="two" style="grid-template-columns:1fr 1fr">
+    <div>
+      <svg viewBox="0 0 560 300" data-inst="4"></svg>
+      <div class="chips" style="margin-top:1.6cqw"><span class="chip r u" data-at="7">Күй</span><span class="chip r u" data-at="8">Ән сүйемелдеу</span><span class="chip r u" data-at="9">Ансамбль</span><span class="chip r u" data-at="10">Этно-жоба</span></div>
+    </div>
+    <div class="rp">
+      <div class="r u" data-at="14">«Аққу»<small>Н. Тілендиев</small></div>
+      <div class="r u" data-at="15.5">«Жез киік»<small>Ықылас</small></div>
+      <div class="r u" data-at="17">«Ақсақ құлан»<small>Кетбұға</small></div>
+      <div class="r u" data-at="18.5">«Кербез сұлу»<small>Е. Үсенов</small></div>
+      <div class="r u" data-at="20">«Арай күн»<small>Н. Құдайбергенов</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="sc" data-s="93">
+  <div class="akt">
+    <div class="tx">
+      <div class="lbl r u" data-at="0.4">ТЫҢДАЙЫҚ</div>
+      <h1 class="r u" data-at="1" style="font-size:8cqw">«Аққу»</h1>
+      <p class="lead r u" data-at="2" style="max-width:none">Нұрғиса Тілендиевтің күйі<br>Жетіген орындауында</p>
+    </div>
+    <div class="r" data-at="1.5" style="flex:1">
+      <svg viewBox="0 0 560 360" role="img" aria-label="Қазақ киімді қыз жетіген ойнап отыр">
+        <ellipse cx="280" cy="185" rx="190" ry="165" fill="#1b3f6b"/>
+        <ellipse cx="280" cy="352" rx="235" ry="13" fill="#9c1f3a" stroke="#e0a83e" stroke-width="2"/>
+        <g transform="translate(0,26)"><g class="girl">
+          <path d="M222 150 Q280 135 338 150 L352 262 L208 262 Z" fill="#1d7a8c"/>
+          <path d="M226 151 L268 150 L262 262 L212 262 Z" fill="#9c1f3a" stroke="#e0a83e" stroke-width="2"/>
+          <path d="M334 151 L292 150 L298 262 L348 262 Z" fill="#9c1f3a" stroke="#e0a83e" stroke-width="2"/>
+          <path d="M236 200 l8 8 -8 8 -8 -8z M324 200 l8 8 -8 8 -8 -8z M242 238 l6 6 -6 6 -6 -6z M318 238 l6 6 -6 6 -6 -6z" fill="#e0a83e"/>
+          <rect x="268" y="122" width="24" height="30" fill="#f1c9a5"/>
+          <path d="M254 92 Q238 130 244 190" stroke="#1a1a22" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M306 92 Q322 130 316 190" stroke="#1a1a22" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <ellipse cx="280" cy="98" rx="30" ry="34" fill="#f1c9a5"/>
+          <path d="M250 92 Q250 62 280 62 Q310 62 310 92 Q295 78 280 78 Q265 78 250 92Z" fill="#1a1a22"/>
+          <path d="M250 74 L280 4 L310 74 Q280 62 250 74Z" fill="#9c1f3a" stroke="#e0a83e" stroke-width="2"/>
+          <path d="M250 74 Q280 86 310 74" stroke="#e0a83e" stroke-width="4" fill="none"/>
+          <path d="M280 4 q-5 -12 3 -22" stroke="#e0a83e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="268" cy="52" r="3" fill="#e0a83e"/><circle cx="292" cy="52" r="3" fill="#e0a83e"/><circle cx="280" cy="36" r="3" fill="#e0a83e"/>
+          <circle cx="268" cy="100" r="2.6" fill="#2a1a12"/><circle cx="292" cy="100" r="2.6" fill="#2a1a12"/>
+          <path d="M262 92 q6 -4 12 0 M286 92 q6 -4 12 0" stroke="#2a1a12" stroke-width="1.6" fill="none"/>
+          <path d="M270 114 Q280 122 290 114" stroke="#a24b3a" stroke-width="2" fill="none"/>
+          <circle cx="260" cy="110" r="5" fill="#e89a8a" opacity=".5"/><circle cx="300" cy="110" r="5" fill="#e89a8a" opacity=".5"/>
+          <rect x="112" y="305" width="14" height="24" rx="3" fill="#5e3a1a"/><rect x="434" y="305" width="14" height="24" rx="3" fill="#5e3a1a"/>
+          <rect x="80" y="235" width="400" height="70" rx="10" fill="#8f5a2c" stroke="#5e3a1a" stroke-width="2"/>
+          <rect x="88" y="243" width="384" height="54" rx="6" fill="#b57a40"/>
+          <line class="str vib" style="animation-delay:-0.0 s" x1="92" x2="468" y1="243.8" y2="243.8"/><line class="str vib" style="animation-delay:-0.03 s" x1="92" x2="468" y1="252.5" y2="252.5"/><line class="str vib" style="animation-delay:-0.06 s" x1="92" x2="468" y1="261.2" y2="261.2"/><line class="str vib" style="animation-delay:-0.09 s" x1="92" x2="468" y1="270.0" y2="270.0"/><line class="str vib" style="animation-delay:-0.12 s" x1="92" x2="468" y1="278.8" y2="278.8"/><line class="str vib" style="animation-delay:-0.15 s" x1="92" x2="468" y1="287.5" y2="287.5"/><line class="str vib" style="animation-delay:-0.18 s" x1="92" x2="468" y1="296.2" y2="296.2"/><path d="M170 237.8 l5 6 -5 6 -5 -6z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1"/><path d="M200 246.5 l5 6 -5 6 -5 -6z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1"/><path d="M230 255.2 l5 6 -5 6 -5 -6z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1"/><path d="M260 264.0 l5 6 -5 6 -5 -6z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1"/><path d="M290 272.8 l5 6 -5 6 -5 -6z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1"/><path d="M320 281.5 l5 6 -5 6 -5 -6z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1"/><path d="M350 290.2 l5 6 -5 6 -5 -6z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1"/>
+          <ellipse cx="440" cy="256" rx="7" ry="5" fill="#3a2210"/><ellipse cx="440" cy="280" rx="7" ry="5" fill="#3a2210"/>
+          <g class="pl"><path d="M224 162 Q168 190 190 250" stroke="#1d7a8c" stroke-width="22" fill="none" stroke-linecap="round"/><ellipse cx="190" cy="256" rx="11" ry="9" fill="#f1c9a5"/></g>
+          <g class="pr"><path d="M336 162 Q392 190 372 250" stroke="#1d7a8c" stroke-width="22" fill="none" stroke-linecap="round"/><ellipse cx="372" cy="256" rx="11" ry="9" fill="#f1c9a5"/></g>
+        </g></g>
+        <text class="nt" x="110" y="215" font-size="26" fill="#e0a83e">♪</text>
+        <text class="nt" style="animation-delay:-1.2s" x="440" y="205" font-size="30" fill="#e0a83e">♫</text>
+        <text class="nt" style="animation-delay:-2.2s" x="330" y="225" font-size="24" fill="#6ec1da">♪</text>
+        <text class="nt" style="animation-delay:-.6s" x="200" y="230" font-size="22" fill="#6ec1da">♫</text>
+      </svg>
+    </div>
+  </div>
+  <div class="akn" id="akNote" hidden>audio/akku.mp3 табылмады: «Аққу» жазбасын қосыңыз</div>
+</div>
+
+<div class="sc" data-s="999" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+  <h1 class="r u" data-at="0.2">Жетіген</h1>
+  <p class="lead r u" data-at="1" style="max-width:none">Назар аударғандарыңызға рахмет!</p>
+  <div class="orn" style="position:static;margin-top:3cqw"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<div class="sub"><span id="sub" hidden></span></div>
+<div class="cover" id="cover"><button id="go" type="button">▶ Сабақты бастау</button></div>
+</div>
+
+<div class="ctl">
+  <button type="button" id="pp">Ойнату</button>
+  <div class="bar" id="bar" role="slider" aria-label="Бейне уақыты" tabindex="0"><i id="fill"></i></div>
+  <span class="tm" id="tm">0:00 / 1:39</span>
+  <button type="button" class="sec" id="vc">Дауыс: қосулы</button>
+  <button type="button" class="sec" id="mc">Музыка: қосулы</button>
+</div>
+<div class="scn" id="scn"></div>
+<p class="note" id="note">Субтитрлер қазақша. «Дауыс» батырмасы audio папкасындағы s0.mp3 – s12.mp3 файлдарын ойнатады. «Аққу» сахнасында audio/akku.mp3 ойналады. Телефонда көлденең ұстаңыз, дыбысты қосыңыз.</p>
+</div>
+
+<script>
+(function(){
+var AK_LEN=30; // «Аққу» жазбасының ұзақтығы (секунд): akku.mp3 ұзақтығына сай жазыңыз
+var T=99+AK_LEN, ST=[0,28,52,72,93,93+AK_LEN], NM=["Кіріспе","Құрылысы","Диапазоны","Мүмкіндіктері","Аққу","Қорытынды"];
+var SUB=[
+[0,"Бүгінгі видео-сабақта қазақтың көне шертпелі ұлттық аспабы — жетігенмен танысамыз."],
+[8,"Оның тарихы халық жадындағы аңыздармен және ұзақ музыкалық эволюциямен байланысты."],
+[16,"Жетіген жеті ішекті аспап ретінде сақталып, кейін көп ішекті жетілдірілген нұсқаға айналды."],
+[28,"Жетігеннің негізгі бөліктері — ағаштан жасалған шанақ және беткі қақпақ."],
+[37,"Дыбысты күшейтетін резонатор ойықтары, ішектер және әр ішектің астындағы тиектер."],
+[45,"Тиектерді жылжыту арқылы бұрау мен дыбыс биіктігін дәл реттеуге болады."],
+[52,"Қазіргі жетігеннің диапазоны шамамен екі жарым октава."],
+[60,"Бұрауы диатоникалық және кварта-квинталық, ал хроматикалық дыбыс тиекті жылжытумен алынады."],
+[67,"Глиссандо, тремоло, флажолет, пиццикато аспаптың мүмкіндігін кеңейтеді."],
+[72,"Жетіген — нәзік әрі терең лирикалық үнді аспап."],
+[79,"Онымен күй орындап, әнді сүйемелдеуге болады."],
+[86,"Репертуарда Тілендиевтің «Аққу», Ықыластың «Жез киік» күйлері және заманауи шығармалар бар."],
+[93,"Нұрғиса Тілендиевтің «Аққу» күйін тыңдайық.",null],
+[93+AK_LEN,"Назар аударғандарыңызға рахмет!",12]];
+var NS="http://www.w3.org/2000/svg";
+function inst(){var s='<rect x="50" y="60" width="460" height="170" rx="14" fill="#8f5a2c" stroke="#5e3a1a" stroke-width="2"/><rect x="62" y="72" width="436" height="146" rx="9" fill="#b57a40"/>';
+for(var i=0;i<7;i++){var y=72+146*(i+1)/8;s+='<line class="str vib" style="animation-delay:-'+(i*.03)+'s" x1="80" x2="480" y1="'+y+'" y2="'+y+'"/>';}
+for(i=0;i<7;i++){var yy=72+146*(i+1)/8,x=150+i*40;s+='<path d="M'+x+' '+(yy-9)+'l7 9-7 9-7-9z" fill="#2b1a0c" stroke="#e0a83e" stroke-width="1.2"/>';}
+[2.5,5.5].forEach(function(k){s+='<ellipse cx="440" cy="'+(72+146*k/8)+'" rx="10" ry="8" fill="#3a2210"/>';});return s;}
+document.querySelectorAll("svg[data-inst]").forEach(function(e){e.insertAdjacentHTML("afterbegin",inst());});
+document.querySelectorAll("svg[data-inst]").forEach(function(e){
+ for(var i=0;i<7;i++){
+  var y=72+146*(i+1)/8, l=document.createElementNS(NS,"line");
+  l.setAttribute("x1",80);l.setAttribute("x2",480);l.setAttribute("y1",y);l.setAttribute("y2",y);
+  l.setAttribute("stroke","transparent");l.setAttribute("stroke-width",14);
+  l.setAttribute("class","hit");l.style.cursor="pointer";
+  (function(i,l){l.addEventListener("click",function(){
+   Snd.pluck(i);
+   l.setAttribute("stroke","rgba(224,168,62,.55)");
+   setTimeout(function(){l.setAttribute("stroke","transparent");},180);
+  });})(i,l);
+  e.appendChild(l);
+ }
+});
+document.querySelectorAll("svg[data-lines]").forEach(function(e){var n=+e.dataset.lines,s="";for(var i=0;i<n;i++){var y=4+32*i/(n-1);s+='<line x1="4" x2="36" y1="'+y+'" y2="'+y+'" stroke="#e0a83e" stroke-width="'+(n>7?1:1.6)+'"/>';}e.innerHTML=s;});
+var kb=document.getElementById("kb"),nm=["G","A","B","c","d","e","f","g","a","b","c1","d1","e1","f1","g1","a1","b1","c2","d2"],h="";
+nm.forEach(function(n,i){h+='<div class="k" style="--i:'+i+'"></div>';
+if(i<18&&["B","e","b","e1","b1"].indexOf(n)<0)h+='<div class="bk" style="left:'+((i+1)*100/19-1.35)+'%"></div>';});
+kb.innerHTML=h;
+var sc=[].slice.call(document.querySelectorAll(".sc")),stage=document.getElementById("stage"),sub=document.getElementById("sub"),
+cover=document.getElementById("cover"),pp=document.getElementById("pp"),fill=document.getElementById("fill"),tm=document.getElementById("tm"),
+bar=document.getElementById("bar"),vc=document.getElementById("vc"),scn=document.getElementById("scn");
+var t=0,playing=false,last=0,voice=true,curSub=-1,kk=null;
+var FILES=true, EXT="mp3";
+var V=new Audio();V.preload="auto";
+var SILENT="data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+function stopAll(){V.pause();if(window.speechSynthesis)speechSynthesis.cancel();}
+var AKK=new Audio("audio/akku.mp3");AKK.preload="auto";
+var akOK=true,bg=null,akNote=document.getElementById("akNote");
+AKK.addEventListener("error",function(){akOK=false;akNote.hidden=false;akSync();});
+function akSync(){
+ var inAk=t>=ST[4]&&t<ST[5];
+ var want=playing&&inAk&&akOK;
+ if(want&&AKK.paused){try{AKK.currentTime=Math.max(0,t-ST[4]);}catch(e){}var pr=AKK.play();if(pr&&pr.catch)pr.catch(function(){});}
+ if(!want&&!AKK.paused)AKK.pause();
+ var wantBg=playing&&!(inAk&&akOK);
+ if(wantBg!==bg){bg=wantBg;Snd.set(wantBg);}
+}
+var Snd=(function(){
+ var ctx=null,master=null,cache={},timer=null,step=0,on=true;
+ var STR=[146.83,174.61,196.00,220.00,261.63,293.66,349.23];
+ var MEL=[293.66,349.23,392,440,392,349.23,293.66,261.63,
+          293.66,392,440,523.25,440,392,349.23,293.66];
+ function init(){
+  if(ctx)return;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  ctx=new AC();
+  var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+  master=ctx.createGain();master.gain.value=0.15;
+  master.connect(lp);lp.connect(ctx.destination);
+ }
+ function buf(f){
+  var k=Math.round(f);if(cache[k])return cache[k];
+  var sr=ctx.sampleRate,len=Math.floor(sr*2.2),N=Math.max(2,Math.round(sr/f)),
+      b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0),i;
+  for(i=0;i<N;i++)d[i]=Math.random()*2-1;
+  for(i=N;i<len;i++)d[i]=(d[i-N]+d[i-N+1])*0.4985;
+  cache[k]=b;return b;
+ }
+ function pluck(f,g,when){
+  if(!ctx)return;
+  var t0=when||ctx.currentTime,s=ctx.createBufferSource(),v=ctx.createGain();
+  s.buffer=buf(f);
+  v.gain.setValueAtTime(g||0.6,t0);
+  v.gain.exponentialRampToValueAtTime(0.001,t0+2.1);
+  s.connect(v);v.connect(master);s.start(t0);
+ }
+ function beat(){
+  var n=MEL[step%MEL.length];
+  pluck(n,0.5);
+  if(step%8===0)pluck(73.42,0.45);
+  if(step%4===2)pluck(n/2,0.25);
+  step++;
+ }
+ function run(p){
+  clearInterval(timer);timer=null;
+  if(p&&on){
+   init();if(!ctx)return;
+   if(ctx.state==="suspended")ctx.resume();
+   timer=setInterval(beat,400);
+  }
+ }
+ return{
+  set:function(p){run(p);},
+  enable:function(v){on=v;},
+  isOn:function(){return on;},
+  pluck:function(i){init();if(!ctx)return;if(ctx.state==="suspended")ctx.resume();pluck(STR[i],0.8);}
+ };
+})();
+NM.forEach(function(n,i){var b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=function(){seek(ST[i]);};scn.appendChild(b);});
+var dots=[].slice.call(scn.children);
+function fmt(x){x=Math.floor(x);return Math.floor(x/60)+":"+("0"+x%60).slice(-2);}
+function findKK(){var v=window.speechSynthesis?speechSynthesis.getVoices():[];kk=null;v.forEach(function(x){if(!kk&&/^kk/i.test(x.lang))kk=x;});return kk;}
+function say(x,i){
+ if(!voice)return;
+ stopAll();
+ if(i==null)return;
+ if(FILES&&i>=0&&i<13){V.src="audio/s"+i+"."+EXT;var pr=V.play();if(pr&&pr.catch)pr.catch(function(){});return;}
+ if(!window.speechSynthesis)return;
+ var u=new SpeechSynthesisUtterance(x);u.lang="kk-KZ";if(kk)u.voice=kk;u.rate=.95;speechSynthesis.speak(u);
+}
+function render(){
+ var si=0;ST.forEach(function(s,i){if(t>=s)si=i;});
+ sc.forEach(function(e,i){e.classList.toggle("on",i===si);var st=ST[i];
+  e.querySelectorAll(".r").forEach(function(r){r.classList.toggle("in",t>=st+(+r.dataset.at));});});
+ dots.forEach(function(d,i){d.classList.toggle("a",i===si);});
+ var ci=-1;SUB.forEach(function(s,i){if(t>=s[0])ci=i;});
+ if(ci!==curSub){curSub=ci;sub.textContent=ci>=0?SUB[ci][1]:"";sub.hidden=ci<0;if(playing&&ci>=0)say(sub.textContent,SUB[ci].length>2?SUB[ci][2]:ci);}
+ akSync();
+ fill.style.width=(t/T*100)+"%";tm.textContent=fmt(t)+" / "+fmt(T);bar.setAttribute("aria-valuenow",Math.round(t));
+}
+function tick(ts){if(!playing)return;var dt=(ts-last)/1000;last=ts;t=Math.max(0,Math.min(T,t+dt));render();
+ if(t>=T){setState(false);pp.textContent="Қайта";return;}requestAnimationFrame(tick);}
+function setState(p){playing=p;if(p)curSub=-1;akSync();stage.classList.toggle("paused",!p);if(p){pp.textContent="Тоқтату";cover.classList.add("hide");last=performance.now();requestAnimationFrame(tick);}else{pp.textContent="Ойнату";stopAll();}}
+function seek(x){t=Math.max(0,Math.min(T,x));curSub=-1;stopAll();AKK.pause();render();if(!playing)cover.classList.add("hide");}
+function unlock(){
+ try{V.src=SILENT;var p1=V.play();if(p1&&p1.catch)p1.catch(function(){});}catch(e){}
+ try{AKK.muted=true;var p2=AKK.play();if(p2&&p2.then)p2.then(function(){AKK.muted=false;if(!(playing&&t>=ST[4]&&t<ST[5])){AKK.pause();AKK.currentTime=0;}}).catch(function(){AKK.muted=false;});}catch(e){}
+}
+pp.onclick=function(){unlock();if(t>=T)seek(0);setState(!playing);};
+document.getElementById("go").onclick=function(){unlock();setState(true);};
+bar.onclick=function(e){var r=bar.getBoundingClientRect();seek((e.clientX-r.left)/r.width*T);};
+bar.onkeydown=function(e){if(e.key==="ArrowRight")seek(t+5);if(e.key==="ArrowLeft")seek(t-5);};
+vc.onclick=function(){if(!FILES&&(!window.speechSynthesis||!findKK())){document.getElementById("note").textContent="Бұл құрылғыда қазақ дауысы табылмады. Субтитрлермен қараңыз.";return;}
+ voice=!voice;vc.textContent="Дауыс: "+(voice?"қосулы":"өшік");if(voice&&playing){curSub=-1;render();}else stopAll();};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=findKK;
+document.getElementById("mc").onclick=function(){
+ var v=!Snd.isOn();
+ Snd.enable(v);
+ this.textContent="Музыка: "+(v?"қосулы":"өшік");
+ bg=null;akSync();
+};
+render();
+})();
+</script>
+</body>
+</html>
